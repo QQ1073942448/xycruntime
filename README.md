@@ -19,6 +19,25 @@ UEFI 驱动 / 内核 / bootloader。对外产物为 `bin/C_Runtime.lib`。
 - **Visual Studio 2026**（MSVC v145 工具集，含 `ml64.exe`）
 - **CMake 3.25+**
 
+## 在 XyOS 运行时体系中的位置
+
+XyCRT 是**最底层、零依赖**的库，其它运行时模块都建立在它之上：
+
+```
+XyCRT (本库, 最底层)
+ ├─ 被 XyCPPRT (C++_Runtime) 依赖 —— 提供 CRT.h
+ ├─ 被 XyDDK  (xyoskrnlLib)  依赖 —— 提供 CRT.h（memcmp）
+ └─ 被 xymemory (堆管理器)    依赖
+```
+
+因此**请先克隆/构建本库**，再处理其它模块：
+
+```powershell
+git clone https://github.com/QQ1073942448/xycruntime.git     # ① 本库（先）
+git clone https://github.com/QQ1073942448/xycppruntime.git   # ② XyCPPRT
+git clone https://github.com/QQ1073942448/xyoskrnllib.git    # ③ XyDDK
+```
+
 ## 构建 / 生成 slnx
 
 **方式一 — 只生成解决方案：**
