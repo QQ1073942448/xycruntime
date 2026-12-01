@@ -17,16 +17,33 @@ UEFI 驱动 / 内核 / bootloader。对外产物为 `bin/C_Runtime.lib`。
 ## 依赖
 
 - **Visual Studio 2026**（MSVC v145 工具集，含 `ml64.exe`）
-- **CMake 3.20+**
+- **CMake 3.25+**
 
 ## 构建 / 生成 slnx
 
+**方式一 — 只生成解决方案：**
+
 ```bat
-cmake --preset vs2026            :: 生成 build/C_Runtime.slnx
-cmake --build --preset release   :: 产出 bin/C_Runtime.lib
+cmake --preset vs2026
 ```
 
-用 Visual Studio 2026 打开 `build/C_Runtime.slnx` 即可浏览/编辑/编译。
+→ 生成 `build/C_Runtime.slnx`，用 Visual Studio 2026 打开即可（Debug / Release 均可编译）。
+
+**方式二 — 一条命令：配置 + 编译（推荐）：**
+
+```bat
+cmake --workflow --preset release   :: -> bin/C_Runtime.lib（Release）
+cmake --workflow --preset debug     :: -> bin/C_Runtime.lib（Debug）
+```
+
+> 注意：直接 `cmake --build --preset release` 之前必须先 `cmake --preset vs2026`
+> 完成配置，否则会报 “not a CMake build directory (missing CMakeCache.txt)”。
+> 用上面的 `--workflow` 预设可自动完成配置+构建，避免这一步。
+
+## 说明
+
+- 优化等级由 CMake 按配置决定（Debug=`/Od`+`/RTC1`，Release=`/O2`），
+  避免两者混用导致的 `D8016: "/O2" 和 "/RTC1" 不兼容`。
 
 ## 版权
 

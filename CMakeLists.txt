@@ -5,11 +5,12 @@
 #  bin/C_Runtime.lib，并可用 CMake 生成 Visual Studio 2026 的 .slnx。
 #  纯裸机、零依赖（不链接任何宿主 CRT/libc）。
 #
-#  用法：
-#    cmake --preset vs2026           # 生成 build/C_Runtime.slnx
-#    cmake --build --preset release  # 产出 bin/C_Runtime.lib
+#  用法（任选）：
+#    cmake --preset vs2026                  # 仅生成 build/C_Runtime.slnx
+#    cmake --workflow --preset release      # 一条命令：配置 + 构建 bin/C_Runtime.lib
+#    cmake --workflow --preset debug        # 同上，Debug 配置
 # =============================================================================
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.25)
 project(C_Runtime VERSION 1.0.0 LANGUAGES C CXX)
 
 if(NOT MSVC)
@@ -50,12 +51,15 @@ set_target_properties(C_Runtime PROPERTIES
 
 # -----------------------------------------------------------------------------
 # 编译选项（与裸机 / XyOS .inf 约定对齐）
+#
+# 优化等级交给 CMake 按配置决定：Debug=/Od(+/RTC1)，Release=/O2。
+# 这里**不要**再手动加 /O2，否则 Debug 下会与默认的 /RTC1 冲突（D8016：
+# "/O2" 和 "/RTC1" 命令行选项不兼容）。
 # -----------------------------------------------------------------------------
 # 去掉 CMake 默认注入的 /EHsc，避免与下面的 /EHs-c- 冲突产生 D9025 警告。
 string(REPLACE "/EHsc" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 
 set(XYCRT_MSVC_COMMON
-	/O2     # 最大优化
 	/Oi-    # 关闭 intrinsic 展开，保证 Asm.asm 的 memset/memcpy 真正被调用
 	/utf-8  # 源码/执行字符集统一 UTF-8（中文注释必需）
 	/GS-    # 裸机无 __security_cookie

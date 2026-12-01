@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "cmakeMinimumRequired": { "major": 3, "minor": 20, "patch": 0 },
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
   "configurePresets": [
     {
       "name": "vs2026",
@@ -14,5 +14,21 @@
   "buildPresets": [
     { "name": "debug",   "configurePreset": "vs2026", "configuration": "Debug"   },
     { "name": "release", "configurePreset": "vs2026", "configuration": "Release" }
+  ],
+  "workflowPresets": [
+    {
+      "name": "debug",
+      "steps": [
+        { "type": "configure", "name": "vs2026" },
+        { "type": "build",     "name": "debug"  }
+      ]
+    },
+    {
+      "name": "release",
+      "steps": [
+        { "type": "configure", "name": "vs2026" },
+        { "type": "build",     "name": "release" }
+      ]
+    }
   ]
 }
