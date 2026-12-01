@@ -1,0 +1,104 @@
+# =============================================================================
+# Doxyfile -- XyCRT (XyOs bare-metal C runtime) API documentation
+#
+# Usage:
+#   doxygen Doxyfile
+#   => docs/html/index.html
+#
+# Notes:
+#   * This file is intentionally pure ASCII / UTF-8 without BOM: BOM handling in
+#     Doxyfile is version dependent.
+#   * All source files are UTF-8 (most with BOM, Asm.asm without BOM because
+#     ml64.exe rejects BOM). INPUT_ENCODING tells Doxygen how to decode them.
+#   * Asm.asm is documented with C-style comments and is mapped to the C parser
+#     via EXTENSION_MAPPING so its Doxygen blocks show up in the output.
+# =============================================================================
+
+PROJECT_NAME           = "XyCRT"
+PROJECT_NUMBER         = "1.0.0"
+PROJECT_BRIEF          = "XyOs bare-metal C runtime library (freestanding, zero OS dependency)"
+OUTPUT_DIRECTORY       = docs
+CREATE_SUBDIRS         = NO
+OUTPUT_LANGUAGE        = Chinese
+BRIEF_MEMBER_DESC      = YES
+REPEAT_BRIEF           = YES
+ALWAYS_DETAILED_SEC    = NO
+FULL_PATH_NAMES        = NO
+STRIP_FROM_PATH        = .
+JAVADOC_AUTOBRIEF      = YES
+QT_AUTOBRIEF           = NO
+MULTILINE_CPP_IS_BRIEF = NO
+INHERIT_DOCS           = YES
+TAB_SIZE               = 4
+MARKDOWN_SUPPORT       = YES
+AUTOLINK_SUPPORT       = YES
+
+# ---- 输入配置 --------------------------------------------------------------
+INPUT                  = . \
+                         bin/include
+FILE_PATTERNS          = *.c *.h *.cpp *.asm README.md CHANGELOG.md
+RECURSIVE              = NO
+EXCLUDE                = build \
+                         x64 \
+                         C_Runtime \
+                         docs
+EXCLUDE_PATTERNS       = */bin/*.lib */bin/*.dll
+INPUT_ENCODING         = UTF-8
+EXTENSION_MAPPING      = asm=C
+
+# ---- 解析行为 --------------------------------------------------------------
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_CLASSES  = YES
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+CASE_SENSE_NAMES       = YES
+SORT_MEMBER_DOCS       = YES
+SORT_BRIEF_DOCS        = NO
+SORT_BY_SCOPE_NAME     = NO
+SHOW_FILES             = YES
+SHOW_NAMESPACES        = YES
+
+# ---- 警告 ------------------------------------------------------------------
+QUIET                  = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = NO
+
+# ---- HTML 输出 -------------------------------------------------------------
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_COLORSTYLE        = AUTO_LIGHT
+SEARCHENGINE           = YES
+GENERATE_TREEVIEW      = YES
+
+# ---- 其它输出格式（全部关闭，保持产物干净） --------------------------------
+GENERATE_LATEX         = NO
+GENERATE_RTF           = NO
+GENERATE_MAN           = NO
+GENERATE_XML           = NO
+GENERATE_DOCBOOK       = NO
+GENERATE_AUTOGEN_DEF   = NO
+GENERATE_PERLMOD       = NO
+
+# ---- 预处理 ----------------------------------------------------------------
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = NO
+EXPAND_ONLY_PREDEF     = NO
+SKIP_FUNCTION_MACROS   = YES
+SEARCH_INCLUDES        = YES
+INCLUDE_PATH           = bin/include
+
+# ---- 图表（不依赖 Graphviz，避免额外安装要求） -----------------------------
+HAVE_DOT               = NO
+CLASS_DIAGRAMS         = NO
+
+# ---- 源码浏览 --------------------------------------------------------------
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+VERBATIM_HEADERS       = YES

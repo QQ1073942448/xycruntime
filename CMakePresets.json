@@ -1,0 +1,192 @@
+﻿{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/out",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
+      }
+    },
+    {
+      "name": "msvc-static",
+      "displayName": "MSVC x64 / 静态库（推荐：裸机嵌入式默认形态）",
+      "description": "用 Asm.asm 汇编实现内存/字符串函数，产出 bin/C_Runtime.lib，与 XyOs 的 .inf 路径约定完全一致。",
+      "inherits": "base",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "cacheVariables": {
+        "XYCRT_BUILD_SHARED": "OFF",
+        "XYCRT_USE_PORTABLE_MEM": "OFF"
+      }
+    },
+    {
+      "name": "msvc-shared",
+      "displayName": "MSVC x64 / 动态库（仅用于 PC 侧验证，勿链入内核）",
+      "description": "产出 bin/C_Runtime.dll 与导入库，导出表见 C_Runtime.def。",
+      "inherits": "base",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "cacheVariables": {
+        "XYCRT_BUILD_SHARED": "ON",
+        "XYCRT_USE_PORTABLE_MEM": "OFF"
+      }
+    },
+    {
+      "name": "msvc-portable-check",
+      "displayName": "MSVC x64 / 校验可移植实现",
+      "description": "强制用 MemPortable.c 的 C 实现替代 Asm.asm，用于在 Windows 上验证非 MSVC 路径的正确性。",
+      "inherits": "base",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "cacheVariables": {
+        "XYCRT_BUILD_SHARED": "OFF",
+        "XYCRT_USE_PORTABLE_MEM": "ON"
+      }
+    },
+    {
+      "name": "msvc-test-asm",
+      "displayName": "MSVC x64 / 功能自测（汇编实现）",
+      "description": "构建 tests/crt_selftest.c 并链接 Asm.asm 版本的库，零 CRT 链接。",
+      "inherits": "base",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "cacheVariables": {
+        "XYCRT_BUILD_SHARED": "OFF",
+        "XYCRT_USE_PORTABLE_MEM": "OFF",
+        "XYCRT_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "msvc-test-portable",
+      "displayName": "MSVC x64 / 功能自测（可移植实现）",
+      "description": "同一套断言，改链接 MemPortable.c 版本，用于证明两条实现路径行为一致。",
+      "inherits": "base",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "cacheVariables": {
+        "XYCRT_BUILD_SHARED": "OFF",
+        "XYCRT_USE_PORTABLE_MEM": "ON",
+        "XYCRT_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "mingw-static",
+      "displayName": "MinGW-w64 GCC / 静态库（在 Windows 上验证 GCC 路径）",
+      "description": "Windows 本机用 MinGW-w64 GCC 构建。要求 mingw 的 bin 目录在 PATH 中（例如 E:\\bc\\QT\\Tools\\mingw1310_64\\bin），并且装了 mingw32-make。",
+      "inherits": "base",
+      "generator": "MinGW Makefiles",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "XYCRT_BUILD_SHARED": "OFF",
+        "XYCRT_USE_PORTABLE_MEM": "ON"
+      }
+    },
+    {
+      "name": "mingw-test",
+      "displayName": "MinGW-w64 GCC / 功能自测",
+      "description": "构建 tests/crt_smoke.cpp 并链接 MinGW 版本的库，覆盖 MemPortable.c 实现与 PE 的 .ctors 构造函数表。",
+      "inherits": "base",
+      "generator": "MinGW Makefiles",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "XYCRT_BUILD_SHARED": "OFF",
+        "XYCRT_USE_PORTABLE_MEM": "ON",
+        "XYCRT_BUILD_TESTS": "ON"
+      }
+    },    {
+      "name": "gcc-release",
+      "displayName": "GCC / Clang 静态库（Linux、ELF 裸机、交叉编译）",
+      "description": "使用 MemPortable.c；若做交叉编译，请自行覆盖 CMAKE_C_COMPILER / CMAKE_CXX_COMPILER / CMAKE_SYSTEM_NAME。",
+      "inherits": "base",
+      "generator": "Unix Makefiles",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "XYCRT_BUILD_SHARED": "OFF",
+        "XYCRT_USE_PORTABLE_MEM": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "msvc-static-release",
+      "displayName": "构建静态库（Release）",
+      "configurePreset": "msvc-static",
+      "configuration": "Release"
+    },
+    {
+      "name": "msvc-static-debug",
+      "displayName": "构建静态库（Debug）",
+      "configurePreset": "msvc-static",
+      "configuration": "Debug"
+    },
+    {
+      "name": "msvc-shared-release",
+      "displayName": "构建动态库（Release）",
+      "configurePreset": "msvc-shared",
+      "configuration": "Release"
+    },
+    {
+      "name": "msvc-portable-check",
+      "displayName": "构建可移植实现（校验 MemPortable.c）",
+      "configurePreset": "msvc-portable-check",
+      "configuration": "Release"
+    },
+    {
+      "name": "gcc-release",
+      "displayName": "构建静态库（GCC Release）",
+      "configurePreset": "gcc-release"
+    },
+    {
+      "name": "msvc-test-asm-release",
+      "displayName": "构建自测程序（汇编实现）",
+      "configurePreset": "msvc-test-asm",
+      "configuration": "Release"
+    },
+    {
+      "name": "msvc-test-portable-release",
+      "displayName": "构建自测程序（可移植实现）",
+      "configurePreset": "msvc-test-portable",
+      "configuration": "Release"
+    },
+    {
+      "name": "mingw-release",
+      "displayName": "构建静态库（MinGW-w64 GCC Release）",
+      "configurePreset": "mingw-static"
+    },
+    {
+      "name": "mingw-test-release",
+      "displayName": "构建自测程序（MinGW-w64 GCC）",
+      "configurePreset": "mingw-test"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "msvc-test-asm",
+      "displayName": "运行功能自测（汇编实现）",
+      "configurePreset": "msvc-test-asm",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "msvc-test-portable",
+      "displayName": "运行功能自测（可移植实现）",
+      "configurePreset": "msvc-test-portable",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "mingw-test",
+      "displayName": "运行功能自测（MinGW-w64 GCC）",
+      "configurePreset": "mingw-test",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

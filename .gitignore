@@ -1,0 +1,42 @@
+# ---- 构建中间目录（CMake 与 Visual Studio） ----
+build/
+x64/
+x86/
+ARM64/
+C_Runtime/
+out/
+.vs/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# ---- 二进制产物（保留 bin/include 头文件！） ----
+bin/*.lib
+bin/*.dll
+bin/*.exp
+bin/*.pdb
+bin/*.ilk
+bin/*.obj
+bin/*.a
+
+# ---- 功能自测产物 ----
+tests/bin/
+
+# ---- 生成的文档 ----
+docs/html/
+docs/latex/
+docs/xml/
+
+# ---- 编辑器 / 系统 ----
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+.vscode/
+Thumbs.db
+desktop.ini
+
+# ---- 临时文件 ----
+*.tmp
+*.log

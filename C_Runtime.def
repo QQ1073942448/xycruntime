@@ -1,0 +1,49 @@
+﻿; =============================================================================
+; C_Runtime.def —— XyCRT 动态库导出表（仅在 XYCRT_BUILD_SHARED=ON 且用 MSVC 时参与链接）
+; =============================================================================
+; 为什么需要这个文件：
+;   MSVC 的默认策略是“DLL 里的函数一律不导出”。静态库不需要导出表（符号本来就在
+;   库内可见），但生成 DLL 时若没有 .def 或 __declspec(dllexport)，生成的 DLL 里
+;   一个可用符号都没有，链接方会全部报 LNK2019。
+;
+; 为什么用 .def 而不是 __declspec(dllexport)：
+;   1. __declspec 必须写在头文件里，会污染静态库用户——他们编译时也会带上
+;      dllexport 语义，在某些配置下产生 “definition of dllimport function” 报错；
+;   2. .def 把“导出契约”集中在一个文件里，一眼就能看清本库对外承诺了哪些符号，
+;      相当于一份 ABI 清单；
+;   3. 修改导出集合不需要动任何 C/C++ 源文件。
+;
+; 关于符号名：
+;   x64 只有一种整数调用约定（Microsoft x64 calling convention），
+;   __cdecl 的函数**没有名字修饰**，因此这里直接写源文件里的名字即可，
+;   不需要像 x86 那样写成 _memset / _strlen 或 @printf_@16。
+;
+; 注意：_fltused 是给链接器看的“浮点已使用”标记，属于内部实现细节，不导出。
+; =============================================================================
+
+EXPORTS
+	; ---------- 内存 / 字符串层（Asm.asm 或 MemPortable.c） ----------
+	memset
+	memcpy
+	memmove
+	memcmp
+	strlen
+	strcmp
+	strncmp
+	strcpy
+	strncpy
+	strstr
+	strchr
+
+	; ---------- C++ 运行时兜底（CRT.cpp） ----------
+	CallGlobalConstructors
+	atexit
+	_purecall
+
+	; ---------- 格式化输出层（printf.c） ----------
+	printf_
+	vprintf_
+	sprintf_
+	snprintf_
+	vsnprintf_
+	fctprintf
